@@ -111,5 +111,4 @@ The tests cover normal amounts, the edge case `0`, impossible amounts (`10`, `30
 ---
 
 ## Author
-
-Student 1 — Greedy Algorithm
+Habiba Hossam — Greedy Algorithm
