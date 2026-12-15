@@ -51,7 +51,7 @@ All outputs are written to the `results/` folder (created automatically).
 
 ## 5. Results
 
-![Benchmark graph](../results/benchmark_graph.png)
+The running-time graph is saved at `results/benchmark_graph.png`.
 
 Sample measurements (default coin set). Exact numbers depend on the machine, but the trend is the same everywhere.
 
@@ -106,7 +106,7 @@ Example for coins `{1, 3, 4}` and amount `6`:
 
 The `choice` array is what lets us reconstruct the solution: start at 6, take coin 3, move to 3, take coin 3, reach 0, giving `[3, 3]`.
 
-![DP table](../results/dp_table_1-3-4_6.png)
+The heatmap for this example is saved at `results/dp_table_1-3-4_6.png`.
 
 ## 8. Notes
 
