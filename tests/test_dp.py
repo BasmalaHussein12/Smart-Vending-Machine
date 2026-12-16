@@ -1,6 +1,6 @@
 
 from src.dp import dp_change
-from src.dp import dp_change_limited
+from src.limited_stock import dp_change_limited
 
 
 def test_dp():

@@ -1,6 +1,6 @@
 
-from src.dp import dp_change_limited
-from src.greedy import greedy_change_limited
+from src.limited_stock import dp_change_limited
+from src.limited_stock import greedy_change_limited
 
 
 def test_limited_stock_normal_case():

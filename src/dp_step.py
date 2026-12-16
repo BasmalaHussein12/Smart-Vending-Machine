@@ -1,6 +1,6 @@
 """Show the limited-stock DP table filling up, one coin row at a time."""
 
-from src.dp import dp_change_limited
+from src.limited_stock import dp_change_limited
 
 INF = float("inf")
 
