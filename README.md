@@ -1,114 +1,76 @@
-# Greedy Algorithm — Smart Vending Machine
+# Smart Vending Machine
 
-Part of the **Smart Vending Machine** project (Basics of Algorithms: Greedy vs. Dynamic Programming).
+**Basics of Algorithms: Greedy vs. Dynamic Programming**
 
-When a student pays more than the price of a snack, the machine must return the change using **as few coins as possible**. This module implements the **greedy** solution.
+A change-making engine for vending machines at Alexandria University. It returns change using as few coins as possible, with a limited stock of each coin. All algorithm amounts are integers in piasters (100 piasters = 1 EGP).
 
-All amounts are in **piasters** (100 piasters = 1 EGP), so only integers are used.
+Default coins: `{25, 50, 100, 500, 1000, 2000}`
 
-Default coin system: `{25, 50, 100, 500, 1000, 2000}`
+## Features
 
----
+- Greedy and Dynamic Programming solutions, unlimited and limited stock
+- Reconstruction of the coins from the DP table
+- Prints `Exact change only` and cancels the sale when change cannot be given
+- Coin stock goes down after every sale (it resets when the program restarts)
+- Runtime benchmark and DP table visualizations
 
-## How it works
+## Setup
 
-At every step, take the **largest coin that still fits** in the remaining amount. Repeat until nothing is left.
+Requires Python 3.8+.
 
-Example: amount = `175`
-
-| Step | Largest coin that fits | Remaining after taking it |
-|------|------------------------|---------------------------|
-| 1    | 100                    | 75                        |
-| 2    | 50                     | 25                        |
-| 3    | 25                     | 0                         |
-
-Result: `3` coins → `[100, 50, 25]`
-
-If something is left over at the end (for example `30`, because the smallest coin is `25`), exact change is impossible and the function returns `(None, [])`.
-
----
-
-## Files
-
-| File        | Description                                            |
-|-------------|--------------------------------------------------------|
-| `greedy.py` | The algorithm, input validation, and tests             |
-
----
-
-## Usage
-
-```python
-from greedy import greedy_change
-
-count, coins = greedy_change(175)
-print(count, coins)          # 3 [100, 50, 25]
-
-count, coins = greedy_change(30)
-print(count, coins)          # None []   (no exact change possible)
-
-# Custom coin system
-count, coins = greedy_change(6, [1, 3, 4])
-print(count, coins)          # 3 [4, 1, 1]
+```bash
+pip install -r requirements.txt
 ```
 
-### Return format (shared interface for the team)
+## How to run
 
-| Case              | Return value                         |
-|-------------------|--------------------------------------|
-| Solution exists   | `(count, used_coins)` e.g. `(3, [100, 50, 25])` |
-| No exact change   | `(None, [])`                         |
-| Invalid input     | raises `ValueError` (negative amount, non-integer amount, or coins that are empty / non-positive / non-integer) |
+Run every command from the project root.
 
-### Bonus: limited stock
+| Command | What it does |
+|---|---|
+| `python -m src.main` | Vending machine |
+| `python -m pytest` | Tests |
+| `python -m src.counterexample` | Shows where Greedy fails |
+| `python -m src.benchmark` | Timing, saves CSV and graph to `results/` |
+| `python -m src.dp_visualization` | DP table and heatmap (unlimited coins) |
+| `python -m src.dp_visualization 6 1 3 4` | Same, with amount first, then coins |
+| `python -m src.dp_step` | Limited-stock DP table, one coin row per Enter |
 
-```python
-from greedy import greedy_change_limited
+## Project structure
 
-# coins:  25, 50, 100   |   stock: 2, 1, 1
-greedy_change_limited(150, [25, 50, 100], [2, 1, 1])   # (2, [100, 50])
-greedy_change_limited(75,  [50, 100],     [1, 1])      # (None, [])
-```
+| File | Contents |
+|---|---|
+| `src/config.py` | Coins, stock, products |
+| `src/greedy.py` | Greedy algorithm |
+| `src/dp.py` | Dynamic Programming algorithm |
+| `src/limited_stock.py` | Both algorithms with limited stock |
+| `src/main.py` | Terminal interface |
+| `src/counterexample.py` | Greedy counterexample |
+| `src/benchmark.py` | Runtime measurements |
+| `src/dp_visualization.py` | DP table visualization |
+| `src/dp_step.py` | Step-by-step DP table |
+| `tests/` | Unit tests |
+| `docs/` | Analysis and benchmarking notes |
 
-The function never prints. When it returns `(None, [])`, the caller (e.g. `main.py`) decides how to show the **"exact change only"** message.
-
----
-
-## Complexity
-
-Let `n` = number of coin types and `k` = number of coins returned.
-
-| Measure | Complexity | Why |
-|---------|------------|-----|
-| Time    | `O(n log n + k)` | Sorting the coins costs `O(n log n)`, the loop over coins is `O(n)`, and building the result list is `O(k)`. |
-| Space   | `O(k)`     | Only the list of used coins (plus a sorted copy of the coin list). |
-
-With the default system `n = 6` is fixed, so the running time does **not** grow with the amount.
-
----
-
-## Limitation: greedy is not always optimal
-
-Greedy is fast, but it can fail for some coin systems.
+## Greedy is not always optimal
 
 Coins `{1, 3, 4}`, amount `6`:
 
-- Greedy: `4 + 1 + 1` → **3 coins**
-- Optimal: `3 + 3` → **2 coins**
+- Greedy: `4 + 1 + 1` (3 coins)
+- DP: `3 + 3` (2 coins)
 
-For the default Egyptian system, greedy gives the optimal answer on the amounts tested. The counterexample and the comparison with Dynamic Programming are covered by the other parts of the project.
+With limited stock, coins `{500, 200, 100}`, stock `{1, 3, 0}`, amount `600`: Greedy fails, while DP returns `200 + 200 + 200`.
 
----
+## Complexity
 
-## Running the tests
+`A` = amount, `n` = number of coin types, `k` = coins returned.
 
-```bash
-python greedy.py
-```
+| Algorithm | Time | Space |
+|---|---|---|
+| Greedy | `O(n log n + k)` | `O(n + k)` |
+| DP | `O(A × n)` | `O(A + n)` |
+| Limited-stock DP | `O(A × Σ min(stock, A / coin))` summed over coin types | `O(n × A)` |
 
-The tests cover normal amounts, the edge case `0`, impossible amounts (`10`, `30`, `110`), invalid input, the `{1,3,4}` example, and the limited-stock version (including duplicate coin types and a coin value of `0`).
+## Conclusion
 
----
-
-## Author
-Habiba Hossam — Greedy Algorithm
+Greedy is much faster and is optimal for the default coins, where each coin divides the next. It is not correct for every coin system, so we recommend **Dynamic Programming** for a machine whose coins may change.
