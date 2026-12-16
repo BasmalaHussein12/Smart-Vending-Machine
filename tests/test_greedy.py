@@ -1,6 +1,6 @@
 
-from src.greedy import greedy_change, greedy_change_limited
-
+from src.greedy import greedy_change
+from src.limited_stock import greedy_change_limited
 
 def test_greedy():
     tests = [

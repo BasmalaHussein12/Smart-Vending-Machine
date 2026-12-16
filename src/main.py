@@ -8,6 +8,10 @@ from src.greedy import greedy_change_limited
 from src.dp import dp_change_limited
 
 
+# Stock of this running machine: it goes down after every sale.
+coin_stock = list(DEFAULT_STOCK)
+
+
 def display_products():
     """Display available products and their prices."""
 
@@ -24,7 +28,7 @@ def display_inventory():
 
     print("\n========== COIN INVENTORY ==========")
 
-    for coin, quantity in zip(DEFAULT_COINS, DEFAULT_STOCK):
+    for coin, quantity in zip(DEFAULT_COINS, coin_stock):
         print(f"{coin:>5} piasters : {quantity} coins")
 
     print("====================================")
@@ -63,7 +67,7 @@ def display_result(name, result):
     print(f"\n--- {name} ---")
 
     if count is None:
-        print("Exact change cannot be provided with the available stock.")
+        print("Exact change only")
         return
 
     print(f"Minimum coins used: {count}")
@@ -165,18 +169,28 @@ def process_transaction():
 
     if algorithm in ("1", "3"):
         greedy_result = greedy_change_limited(
-            change, DEFAULT_COINS, DEFAULT_STOCK
+            change, DEFAULT_COINS, coin_stock
         )
         display_result("GREEDY", greedy_result)
 
     if algorithm in ("2", "3"):
         dp_result = dp_change_limited(
-            change, DEFAULT_COINS, DEFAULT_STOCK
+            change, DEFAULT_COINS, coin_stock
         )
         display_result("DYNAMIC PROGRAMMING", dp_result)
 
     if algorithm == "3":
         compare_results(greedy_result, dp_result)
+
+    # Dispense once: prefer the DP answer when both were computed.
+    count, used = dp_result if dp_result is not None else greedy_result
+
+    if count is None:
+        print("\nTransaction cancelled. Your payment is returned.")
+        return
+
+    for coin in used:
+        coin_stock[DEFAULT_COINS.index(coin)] -= 1
 
 
 def main():

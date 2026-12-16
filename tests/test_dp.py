@@ -1,5 +1,6 @@
 
 from src.dp import dp_change
+from src.dp import dp_change_limited
 
 
 def test_dp():
