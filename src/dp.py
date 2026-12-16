@@ -1,26 +1,56 @@
 
-DEFAULT_COINS = [25, 50, 100, 500, 1000, 2000]
+"""Dynamic Programming coin change algorithms."""
+
+from src.config import DEFAULT_COINS
 
 
-def dp_change(amount, coins=None):
-    """
-    Return (minimum_number_of_coins, list_of_coins).
-    Return (None, []) if exact change is impossible.
-    """
+def _validate_amount(amount):
+    if isinstance(amount, bool) or not isinstance(amount, int) or amount < 0:
+        raise ValueError("Amount must be a non-negative integer.")
 
-    if coins is None:
-        coins = DEFAULT_COINS
 
-    # ---- Input validation ----
-    if not isinstance(amount, int) or amount < 0:
-        raise ValueError("Amount must be a non-negative integer")
+def _validate_coins(coins):
+    if not isinstance(coins, (list, tuple)) or not coins:
+        raise ValueError("Coins must be a non-empty list or tuple.")
 
-    if not coins or any(
-        not isinstance(c, int) or c <= 0 for c in coins
+    if any(
+        isinstance(coin, bool) or not isinstance(coin, int) or coin <= 0
+        for coin in coins
     ):
-        raise ValueError("Coins must be a non-empty list of positive integers")
+        raise ValueError("Coins must be positive integers.")
 
-    # ---- Initialize DP table ----
+    if len(set(coins)) != len(coins):
+        raise ValueError("Duplicate coin denominations are not allowed.")
+
+
+def _validate_stock(coins, stock):
+    if not isinstance(stock, (list, tuple)):
+        raise ValueError("Stock must be a list or tuple.")
+
+    if len(coins) != len(stock):
+        raise ValueError("Stock length must match the number of coin denominations.")
+
+    if any(
+        isinstance(quantity, bool)
+        or not isinstance(quantity, int)
+        or quantity < 0
+        for quantity in stock
+    ):
+        raise ValueError("Stock values must be non-negative integers.")
+
+
+def build_dp_table(amount, coins):
+    """
+    Build the unbounded DP table.
+
+    Returns:
+        dp: Minimum number of coins for every amount.
+        choice: Last coin selected for every amount.
+    """
+
+    _validate_amount(amount)
+    _validate_coins(coins)
+
     INF = float("inf")
 
     dp = [INF] * (amount + 1)
@@ -28,30 +58,39 @@ def dp_change(amount, coins=None):
 
     dp[0] = 0
 
-    # ---- Fill DP table ----
     for current in range(1, amount + 1):
-
         for coin in coins:
+            if coin <= current and dp[current - coin] + 1 < dp[current]:
+                dp[current] = dp[current - coin] + 1
+                choice[current] = coin
 
-            if coin <= current:
+    return dp, choice
 
-                if dp[current - coin] + 1 < dp[current]:
 
-                    dp[current] = dp[current - coin] + 1
-                    choice[current] = coin
+def dp_change(amount, coins=None):
+    """
+    Calculate the minimum number of coins using Unbounded DP.
 
-    # ---- Check if change is possible ----
-    if dp[amount] == INF:
+    Returns:
+        (minimum_number_of_coins, used_coins)
+        (None, []) if exact change is impossible.
+    """
+
+    _validate_amount(amount)
+
+    if coins is None:
+        coins = DEFAULT_COINS
+
+    dp, choice = build_dp_table(amount, coins)
+
+    if dp[amount] == float("inf"):
         return None, []
 
-    # ---- Reconstruct optimal solution ----
     used = []
     remaining = amount
 
     while remaining > 0:
-
         coin = choice[remaining]
-
         used.append(coin)
         remaining -= coin
 
@@ -62,71 +101,49 @@ def dp_change(amount, coins=None):
 
 def dp_change_limited(amount, coins, stock):
     """
-    Return the minimum number of coins using limited stock.
-    Return (None, []) if exact change is impossible.
+    Calculate the minimum number of coins using Limited Stock DP.
+
+    Returns:
+        (minimum_number_of_coins, used_coins)
+        (None, []) if exact change is impossible.
     """
 
-    # ---- Input validation ----
-    if not isinstance(amount, int) or amount < 0:
-        raise ValueError("Amount must be a non-negative integer")
+    _validate_amount(amount)
+    _validate_coins(coins)
+    _validate_stock(coins, stock)
 
-    if not coins or any(
-        not isinstance(c, int) or c <= 0 for c in coins
-    ):
-        raise ValueError("Coins must be a non-empty list of positive integers")
-
-    if (
-        not isinstance(stock, (list, tuple))
-        or len(coins) != len(stock)
-        or any(not isinstance(s, int) or s < 0 for s in stock)
-    ):
-        raise ValueError("stock must match coins and be non-negative")
-
-    # ---- Initialize DP table ----
     n = len(coins)
     INF = float("inf")
 
     dp = [[INF] * (amount + 1) for _ in range(n + 1)]
-
-    # Store how many coins of each type were chosen
     choice = [[-1] * (amount + 1) for _ in range(n + 1)]
 
     dp[0][0] = 0
 
-    # ---- Fill DP table ----
     for i in range(1, n + 1):
-
         coin = coins[i - 1]
         available = stock[i - 1]
 
         for current in range(amount + 1):
-
-            # Try using 0, 1, 2, ... available coins
             max_coins = min(available, current // coin)
 
             for k in range(max_coins + 1):
-
-                previous_amount = current - (k * coin)
+                previous_amount = current - k * coin
 
                 if dp[i - 1][previous_amount] != INF:
-
                     candidate = dp[i - 1][previous_amount] + k
 
                     if candidate < dp[i][current]:
-
                         dp[i][current] = candidate
                         choice[i][current] = k
 
-    # ---- Check if change is possible ----
     if dp[n][amount] == INF:
         return None, []
 
-    # ---- Reconstruct optimal solution ----
     used = []
     remaining = amount
 
     for i in range(n, 0, -1):
-
         k = choice[i][remaining]
         coin = coins[i - 1]
 

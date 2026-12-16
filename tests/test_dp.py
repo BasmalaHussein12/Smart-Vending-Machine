@@ -1,9 +1,8 @@
 
-from dp import dp_change
+from src.dp import dp_change
 
 
 def test_dp():
-
     tests = [
         (0, 0),
         (25, 1),
@@ -19,48 +18,39 @@ def test_dp():
     ]
 
     for amount, expected in tests:
-
         count, used = dp_change(amount)
 
-        ok = (
-            count == expected
-            and (count is None or sum(used) == amount)
-        )
+        assert count == expected
+        assert count is None or sum(used) == amount
 
-        print(
-            f"{'PASS' if ok else 'FAIL'} "
-            f"amount={amount:5d} -> count={count}, coins={used}"
-        )
 
-        assert ok
-
-    # ---- Counterexample test ----
+def test_dp_counterexample():
     count, used = dp_change(6, [1, 3, 4])
 
     assert count == 2
+    assert used == [3, 3]
     assert sum(used) == 6
 
-    print(
-        f"PASS Counterexample: "
-        f"amount=6 -> count={count}, coins={used}"
-    )
 
-    # ---- Negative amount ----
+def test_dp_negative_amount():
     try:
         dp_change(-5)
-        raise AssertionError("Negative amount should raise an error")
-
+        assert False
     except ValueError:
-        print("PASS Negative amount rejected")
+        pass
 
-    # ---- Invalid coin ----
+
+def test_dp_invalid_coin():
     try:
         dp_change(100, [0, 50])
-        raise AssertionError("Coin 0 should raise an error")
-
+        assert False
     except ValueError:
-        print("PASS Invalid coin rejected")
+        pass
 
 
-if __name__ == "__main__":
-    test_dp()
+def test_dp_duplicate_coins_rejected():
+    try:
+        dp_change(100, [50, 50])
+        assert False
+    except ValueError:
+        pass

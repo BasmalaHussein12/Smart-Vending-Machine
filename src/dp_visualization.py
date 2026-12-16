@@ -1,113 +1,141 @@
-"""
-dp_visualization.py  (Student 4)
 
-Shows how the DP table is filled for the coin change problem:
-  - formatted table in the terminal (amount, min coins, chosen coin, path)
-  - a picture saved to results/dp_table_<coins>_<amount>.png
-
-Run from the project root:
-    python -m src.dp_visualization
-    python -m src.dp_visualization 6 1 3 4        # amount=6, coins={1,3,4}
-or directly:
-    python src/dp_visualization.py
-"""
+"""Visualize the Unbounded Dynamic Programming table."""
 
 import os
 import sys
 
-try:
-    from src.dp import dp_change
-except ImportError:
-    from dp import dp_change
+from src.dp import dp_change, build_dp_table
 
-RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
-
-
-def build_dp_table(amount, coins):
-    """
-    Rebuild the same table used inside dp.dp_change (same logic and loop order).
-    dp.py does not return its table, so we build it here for visualization.
-    Returns (dp, choice): dp[a] = min coins for a (inf if impossible),
-    choice[a] = last coin used to reach a (None if impossible / a == 0).
-    """
-    INF = float("inf")
-    dp = [INF] * (amount + 1)
-    choice = [None] * (amount + 1)
-    dp[0] = 0
-    for current in range(1, amount + 1):
-        for coin in coins:
-            if coin <= current and dp[current - coin] + 1 < dp[current]:
-                dp[current] = dp[current - coin] + 1
-                choice[current] = coin
-    return dp, choice
+RESULTS_DIR = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "..",
+    "results"
+)
 
 
-def path_to(a, choice):
-    """Follow the choice array back from amount a down to 0."""
-    coins_used = []
-    while a > 0 and choice[a] is not None:
-        coins_used.append(choice[a])
-        a -= choice[a]
-    return coins_used
+def path_to(amount, choice):
+    """Reconstruct the coins used for a specific amount."""
+
+    used = []
+
+    while amount > 0 and choice[amount] is not None:
+        coin = choice[amount]
+        used.append(coin)
+        amount -= coin
+
+    return used
 
 
 def print_table(amount, coins, dp, choice):
-    print(f"\nDP table  |  coins = {sorted(coins)}  |  amount = {amount}")
-    print("-" * 52)
-    print(f"{'amount':>8} | {'dp[amount]':>10} | {'choice':>7} | coins used")
-    print("-" * 52)
-    for a in range(amount + 1):
-        d = "inf" if dp[a] == float("inf") else dp[a]
-        c = "-" if choice[a] is None else choice[a]
-        used = sorted(path_to(a, choice), reverse=True) if dp[a] != float("inf") else "-"
-        print(f"{a:>8} | {str(d):>10} | {str(c):>7} | {used}")
-    print("-" * 52)
+    print(f"\nDP table | coins = {sorted(coins)} | amount = {amount}")
+    print("-" * 60)
+    print(f"{'Amount':>8} | {'Min Coins':>10} | {'Choice':>8} | Coins Used")
+    print("-" * 60)
+
+    for current in range(amount + 1):
+        value = "inf" if dp[current] == float("inf") else dp[current]
+        coin = "-" if choice[current] is None else choice[current]
+
+        used = (
+            sorted(path_to(current, choice), reverse=True)
+            if dp[current] != float("inf")
+            else "-"
+        )
+
+        print(
+            f"{current:>8} | {str(value):>10} | "
+            f"{str(coin):>8} | {used}"
+        )
+
+    print("-" * 60)
 
 
 def save_heatmap(amount, coins, dp, choice):
     import matplotlib
     matplotlib.use("Agg")
+
     import matplotlib.pyplot as plt
 
-    finite = [v for v in dp if v != float("inf")]
-    max_val = max(finite) if finite else 1
+    finite = [value for value in dp if value != float("inf")]
+    max_value = max(finite) if finite else 1
 
-    fig_w = max(6, min(0.55 * (amount + 1), 24))
-    fig, ax = plt.subplots(figsize=(fig_w, 2.8))
+    fig_width = max(6, min(0.55 * (amount + 1), 24))
+    fig, ax = plt.subplots(figsize=(fig_width, 2.8))
 
-    # impossible amounts are drawn as max_val + 1 (darkest cell)
-    values = [[(v if v != float("inf") else max_val + 1) for v in dp]]
-    im = ax.imshow(values, cmap="YlOrRd", aspect="auto", vmin=0, vmax=max_val + 1)
+    values = [[
+        value if value != float("inf") else max_value + 1
+        for value in dp
+    ]]
 
-    for a in range(amount + 1):
-        label = "inf" if dp[a] == float("inf") else str(dp[a])
-        ch = "" if choice[a] is None else f"\n(+{choice[a]})"
-        ax.text(a, 0, label + ch, ha="center", va="center", fontsize=9)
+    image = ax.imshow(
+        values,
+        cmap="YlOrRd",
+        aspect="auto",
+        vmin=0,
+        vmax=max_value + 1
+    )
+
+    for current in range(amount + 1):
+        label = (
+            "inf"
+            if dp[current] == float("inf")
+            else str(dp[current])
+        )
+
+        coin = (
+            ""
+            if choice[current] is None
+            else f"\n(+{choice[current]})"
+        )
+
+        ax.text(
+            current,
+            0,
+            label + coin,
+            ha="center",
+            va="center",
+            fontsize=9
+        )
 
     ax.set_xticks(range(amount + 1))
     ax.set_yticks([])
     ax.set_xlabel("Amount")
-    ax.set_title(f"DP table: min coins per amount (and last coin chosen)  -  coins = {sorted(coins)}")
-    fig.colorbar(im, ax=ax, label="min coins", fraction=0.04, pad=0.04)
+    ax.set_title(
+        f"Unbounded DP: Minimum Coins | Coins = {sorted(coins)}"
+    )
+
+    fig.colorbar(image, ax=ax, label="Minimum coins")
     fig.tight_layout()
 
     os.makedirs(RESULTS_DIR, exist_ok=True)
-    name = "dp_table_" + "-".join(str(c) for c in sorted(coins)) + f"_{amount}.png"
-    path = os.path.normpath(os.path.join(RESULTS_DIR, name))
+
+    filename = (
+        "dp_table_"
+        + "-".join(str(coin) for coin in sorted(coins))
+        + f"_{amount}.png"
+    )
+
+    path = os.path.normpath(os.path.join(RESULTS_DIR, filename))
+
     fig.savefig(path, dpi=150)
     plt.close(fig)
-    print(f"Saved picture -> {path}")
+
+    print(f"Saved visualization -> {path}")
 
 
 def visualize(amount, coins):
     dp, choice = build_dp_table(amount, coins)
+
     print_table(amount, coins, dp, choice)
 
-    # Sanity check against Student 2's real implementation
     count, used = dp_change(amount, coins)
+
     expected = None if dp[amount] == float("inf") else dp[amount]
-    status = "OK" if count == expected else "MISMATCH!"
-    print(f"Check vs dp.dp_change: count={count}, coins={used}  ->  {status}")
+
+    if count != expected:
+        raise AssertionError("Visualization table does not match DP result.")
+
+    print(f"\nDP verification: count={count}, coins={used} -> OK")
 
     save_heatmap(amount, coins, dp, choice)
 
@@ -115,11 +143,11 @@ def visualize(amount, coins):
 def main():
     if len(sys.argv) >= 3:
         amount = int(sys.argv[1])
-        coins = [int(c) for c in sys.argv[2:]]
+        coins = [int(value) for value in sys.argv[2:]]
         visualize(amount, coins)
     else:
-        visualize(6, [1, 3, 4])         # the counterexample from Student 3
-        visualize(11, [1, 5, 6])        # a second small example
+        visualize(6, [1, 3, 4])
+        visualize(11, [1, 5, 6])
 
 
 if __name__ == "__main__":

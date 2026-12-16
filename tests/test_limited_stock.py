@@ -1,95 +1,61 @@
 
-from dp import dp_change_limited
+from src.dp import dp_change_limited
+from src.greedy import greedy_change_limited
 
 
-def test_limited_stock():
-
-    # Normal limited stock test
-    count, used = dp_change_limited(
+def test_limited_stock_normal_case():
+    assert dp_change_limited(
         150, [25, 50, 100], [2, 1, 1]
-    )
+    ) == (2, [100, 50])
 
-    assert count == 2
-    assert used == [100, 50]
 
-    print("PASS Limited stock normal case")
-
-    # Impossible change
-    count, used = dp_change_limited(
+def test_limited_stock_impossible():
+    assert dp_change_limited(
         75, [50, 100], [1, 1]
-    )
+    ) == (None, [])
 
-    assert count is None
-    assert used == []
 
-    print("PASS Impossible change")
-
-    # Duplicate coin types
-    count, used = dp_change_limited(
-        100, [50, 50], [1, 1]
-    )
-
-    assert count == 2
-    assert used == [50, 50]
-
-    print("PASS Duplicate coin types")
-
-    # No coins available
-    count, used = dp_change_limited(
+def test_limited_stock_empty():
+    assert dp_change_limited(
         50, [50, 100], [0, 0]
-    )
+    ) == (None, [])
 
-    assert count is None
-    assert used == []
 
-    print("PASS Empty stock")
-
-    # Limited stock must not be exceeded
-    count, used = dp_change_limited(
+def test_limited_stock_limit_respected():
+    assert dp_change_limited(
         200, [100], [1]
-    )
+    ) == (None, [])
 
-    assert count is None
-    assert used == []
 
-    print("PASS Stock limit respected")
-
-    # Zero amount
-    count, used = dp_change_limited(
+def test_limited_stock_zero_amount():
+    assert dp_change_limited(
         0, [25, 50], [2, 2]
-    )
+    ) == (0, [])
 
-    assert count == 0
-    assert used == []
 
-    print("PASS Zero amount")
-
-    # Invalid coin
-    try:
-        dp_change_limited(100, [0, 50], [1, 1])
-        raise AssertionError("Coin 0 should raise an error")
-
-    except ValueError:
-        print("PASS Invalid coin rejected")
-
-    # Negative amount
-    try:
-        dp_change_limited(-5, [25, 50], [2, 2])
-        raise AssertionError("Negative amount should raise an error")
-
-    except ValueError:
-        print("PASS Negative amount rejected")
-
-    # Invalid stock length
+def test_limited_stock_invalid_stock_length():
     try:
         dp_change_limited(100, [25, 50], [1])
-        raise AssertionError("Invalid stock should raise an error")
-
+        assert False
     except ValueError:
-        print("PASS Invalid stock rejected")
-
-    print("\nAll limited stock tests passed!")
+        pass
 
 
-if __name__ == "__main__":
-    test_limited_stock()
+def test_limited_stock_negative_stock():
+    try:
+        dp_change_limited(100, [25, 50], [1, -1])
+        assert False
+    except ValueError:
+        pass
+
+
+def test_greedy_and_dp_same_stock():
+    coins = [25, 50, 100]
+    stock = [2, 1, 1]
+    amount = 150
+
+    greedy_result = greedy_change_limited(amount, coins, stock)
+    dp_result = dp_change_limited(amount, coins, stock)
+
+    assert greedy_result[1] == dp_result[1]
+    assert greedy_result[0] == dp_result[0]
