@@ -74,3 +74,14 @@ With limited stock, coins `{500, 200, 100}`, stock `{1, 3, 0}`, amount `600`: Gr
 ## Conclusion
 
 Greedy is much faster and is optimal for the default coins, where each coin divides the next. It is not correct for every coin system, so we recommend **Dynamic Programming** for a machine whose coins may change.
+
+
+Developed by a team of students from the Faculty of Science, Alexandria University, as part of the **Design and Analysis of Algorithms** course.
+
+Team Members:
+- Basmala Hussein
+- Roaa Haitham Hamada 
+- Habiba Ahmed Gomaa
+- Habiba Hossam Mohamed 
+- Sarah Hany 
+
