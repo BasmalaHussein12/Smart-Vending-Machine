@@ -4,7 +4,9 @@
 from decimal import Decimal, InvalidOperation
 
 from src.config import DEFAULT_COINS, DEFAULT_STOCK, PRODUCTS
-from src.limited_stock import greedy_change_limited, dp_change_limited
+from src.limited_stock import greedy_change_limited
+from src.limited_stock import dp_change_limited
+
 
 
 # Stock of this running machine: it goes down after every sale.
