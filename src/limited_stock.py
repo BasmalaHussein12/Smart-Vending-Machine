@@ -157,7 +157,7 @@ if __name__ == "__main__":
     coins = [500, 200, 100]
     amount = 600
 
-    for stock in ([1, 3, 0], [1, 2, 0]):
+    for stock in ([1, 3, 2], [1, 3, 0], [1, 2, 0]):
         print(f"\nCoins: {coins}  Stock: {stock}  Amount: {amount}")
 
         for name, func in (("Greedy", greedy_change_limited),
