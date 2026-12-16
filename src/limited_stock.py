@@ -150,3 +150,21 @@ def dp_change_limited(amount, coins, stock):
     used.sort(reverse=True)
 
     return dp[n][amount], used
+
+
+
+if __name__ == "__main__":
+    coins = [500, 200, 100]
+    amount = 600
+
+    for stock in ([1, 3, 0], [1, 2, 0]):
+        print(f"\nCoins: {coins}  Stock: {stock}  Amount: {amount}")
+
+        for name, func in (("Greedy", greedy_change_limited),
+                           ("DP", dp_change_limited)):
+            count, used = func(amount, coins, stock)
+
+            if count is None:
+                print(f"{name:<7}: Exact change only")
+            else:
+                print(f"{name:<7}: {count} coins {used}")
